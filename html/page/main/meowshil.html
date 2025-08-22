@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>여러 개 마커 표시하기</title>
+</head>
+<body>
+    <div id="map" style="width:100%;height:350px;"></div>
+
+    <!-- Kakao Maps API (APP KEY는 실제 키로 변경!) -->
+    <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=YOUR_APP_KEY"></script>
+    
+    <script>
+    // 1. 지도 생성
+    var mapContainer = document.getElementById('map'), 
+        mapOption = { 
+            center: new kakao.maps.LatLng(33.450701, 126.570667), 
+            level: 3 
+        };
+    var map = new kakao.maps.Map(mapContainer, mapOption);
+
+    // 2. 마커 이미지 정보 설정
+    var imageSrc = "https://t1.daumcdn.net/localimg/localimages/07/mapapidoc/markerStar.png"; 
+    var imageSize = new kakao.maps.Size(24, 35); 
+    var markerImage = new kakao.maps.MarkerImage(imageSrc, imageSize); 
+
+    // 3. 서버에서 마커 데이터 가져오기
+    fetch('/api/markers')
+      .then(response => response.json())
+      .then(data => {
+        data.forEach(marker => {
+          new kakao.maps.Marker({
+            map: map,
+            position: new kakao.maps.LatLng(marker.latitude, marker.longitude),
+            title: marker.title,
+            image: markerImage
+          });
+        });
+      })
+      .catch(err => console.error('마커 데이터를 불러오는 중 오류 발생:', err));
+    </script>
+</body>
+</html>

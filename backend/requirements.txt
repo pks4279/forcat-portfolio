@@ -1,0 +1,12 @@
+Flask==2.2.5
+flask-cors==3.0.10
+Authlib==1.2.1
+requests
+python-dotenv
+Flask-SQLAlchemy
+Flask-Migrate
+psycopg2-binary
+flask_jwt_extended==4.6.0
+gunicorn==23.0.0
+flask-session
+redis

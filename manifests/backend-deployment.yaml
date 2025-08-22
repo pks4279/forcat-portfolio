@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forcat-backend
+  namespace: my-devops-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: forcat-backend
+  template:
+    metadata:
+      labels:
+        app: forcat-backend
+    spec:
+      imagePullSecrets:
+        - name: harbor-secret   # Harbor pull secret 참조
+      containers:
+        - name: backend
+          image: 10.0.1.72:14443/myproject/forcat-backend:latest
+          ports:
+            - containerPort: 5000
+          env:
+            - name: SECRET_KEY
+              value: "k8spass#"
+            - name: MONGO_USER
+              value: "forcatadmin"
+            - name: MONGO_PASS
+              value: "P@ssw0rd"
+            - name: POSTGRES_HOST
+              value: "211.46.52.154"
+            - name: POSTGRES_PORT
+              value: "15432"
+            - name: POSTGRES_USER
+              value: "team4"
+            - name: POSTGRES_PASSWORD
+              value: "Gkrtod1@"
+            - name: POSTGRES_DB
+              value: "postgres"
+            - name: GOOGLE_CLIENT_ID
+              value: "82236363389-htfftk39ge38n4qjhq7ugbvc4tdrgg9n.apps.googleusercontent.com"
+            - name: GOOGLE_CLIENT_SECRET
+              value: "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"
+            - name: KAKAO_CLIENT_ID
+              value: "5edd56437c495bb2c802c35f13da7a86"
+            - name: NAVER_CLIENT_ID
+              value: "iXdI9RP7kHpruB7INYlQ"
+            - name: NAVER_CLIENT_SECRET
+              value: "25dcg70h7D"
+            - name: OPENAI_API_KEY
+              value: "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"
+            - name: KAKAO_REST_API_KEY
+              value: "59d0259afd2caf73b7591344c693cff0"

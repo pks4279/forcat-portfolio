@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 주변 동물병원 찾기 - Forcat</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/hospital-finder.css">
+    <script type="text/javascript" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpClientId=YOUR_NAVER_CLIENT_ID&submodules=geocoder"></script>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <nav class="nav">
+            <a href="index.html" class="logo">🐱 Forcat</a>
+            <div class="user-menu">
+                <div class="user-avatar">🐱</div>
+                <span>집사님</span>
+                <button class="logout-btn" onclick="logout()">로그아웃</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main">
+        <div class="page-header">
+            <h1>내 주변 동물병원 찾기 🏥</h1>
+            <p>가장 가까운 동물병원을 찾아드릴게요</p>
+        </div>
+        <div class="finder-container">
+            <div class="find-btn-wrapper">
+                <button id="findHospitalsBtn">📍 내 위치로 병원 찾기</button>
+            </div>
+            <div class="finder-layout">
+                <div id="map">버튼을 눌러 위치 정보를 허용하면<br>지도가 여기에 표시됩니다.</div>
+                <div id="hospitalList"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const findBtn = document.getElementById('findHospitalsBtn');
+        const mapDiv = document.getElementById('map');
+        const hospitalListDiv = document.getElementById('hospitalList');
+        let map; // 지도 객체를 저장할 변수
+
+        findBtn.addEventListener('click', () => {
+            findBtn.disabled = true;
+            findBtn.textContent = '위치 찾는 중...';
+            mapDiv.innerHTML = '📍 위치 정보를 가져오고 있습니다...';
+
+            if (!navigator.geolocation) {
+                alert('이 브라우저에서는 위치 정보를 사용할 수 없습니다.');
+                resetUI();
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(success, error);
+        });
+
+        function success(position) {
+            const userLat = position.coords.latitude;
+            const userLng = position.coords.longitude;
+
+            findBtn.textContent = '병원 찾는 중...';
+            
+            // 지도 생성
+            const mapOptions = {
+                center: new naver.maps.LatLng(userLat, userLng),
+                zoom: 14
+            };
+            map = new naver.maps.Map('map', mapOptions);
+
+            // 내 위치 마커
+            new naver.maps.Marker({
+                position: new naver.maps.LatLng(userLat, userLng),
+                map: map,
+                icon: {
+                    content: '<div style="font-size:24px;">🏠</div>',
+                    anchor: new naver.maps.Point(12, 12)
+                }
+            });
+
+            // 네이버는 키워드 검색 API가 별도로 필요하므로,
+            // 여기서는 가상 데이터를 주소->좌표 변환(지오코딩)하여 사용합니다.
+            searchHospitals(userLat, userLng);
+        }
+
+        function error() {
+            alert('위치 정보를 가져오는 데 실패했습니다. 위치 권한을 허용했는지 확인해주세요.');
+            resetUI();
+        }
+
+        function searchHospitals(userLat, userLng) {
+            const mockHospitals = [
+                { name: '튼튼 동물병원', address: '서울시 강남구 테헤란로 123' },
+                { name: '냥이 사랑 동물병원', address: '서울시 서초구 서초대로 456' },
+                { name: '행복한 동물병원', address: '서울시 송파구 올림픽로 789' },
+                { name: '중앙 동물 메디컬센터', address: '서울시 강남구 강남대로 101' },
+                { name: '우리집 동물병원', address: '서울시 강남구 도산대로 202' }
+            ];
+
+            let hospitalsWithDistance = [];
+            let processedCount = 0;
+
+            mockHospitals.forEach(hospital => {
+                naver.maps.Service.geocode({ query: hospital.address }, function(status, response) {
+                    if (status === naver.maps.Service.Status.OK) {
+                        const result = response.v2.addresses[0];
+                        const lat = parseFloat(result.y);
+                        const lng = parseFloat(result.x);
+                        const distance = calculateDistance(userLat, userLng, lat, lng);
+                        hospitalsWithDistance.push({ ...hospital, lat, lng, distance });
+                    }
+                    
+                    processedCount++;
+                    if (processedCount === mockHospitals.length) {
+                        hospitalsWithDistance.sort((a, b) => a.distance - b.distance);
+                        renderHospitalList(hospitalsWithDistance);
+                        displayMarkers(hospitalsWithDistance);
+                        resetUI();
+                    }
+                });
+            });
+        }
+
+        function renderHospitalList(hospitals) {
+            hospitalListDiv.innerHTML = '';
+            if (hospitals.length === 0) {
+                hospitalListDiv.innerHTML = '<p>주변에 병원이 없습니다.</p>';
+                return;
+            }
+            hospitals.forEach((hospital, index) => {
+                const item = document.createElement('div');
+                item.className = 'hospital-item';
+                item.innerHTML = `
+                    <div class="hospital-name">${index + 1}. ${hospital.name}</div>
+                    <div class="hospital-distance">약 ${hospital.distance.toFixed(2)} km</div>
+                    <div class="hospital-address">${hospital.address}</div>
+                `;
+                item.addEventListener('click', () => {
+                    map.setCenter(new naver.maps.LatLng(hospital.lat, hospital.lng));
+                    map.setZoom(16);
+                });
+                hospitalListDiv.appendChild(item);
+            });
+        }
+
+        function displayMarkers(hospitals) {
+            hospitals.forEach((hospital, index) => {
+                const marker = new naver.maps.Marker({
+                    position: new naver.maps.LatLng(hospital.lat, hospital.lng),
+                    map: map,
+                    icon: {
+                        content: `<div style="background-color: #f59e0b; color: white; border-radius: 50%; width: 24px; height: 24px; text-align: center; line-height: 24px; font-weight: bold;">${index + 1}</div>`,
+                        anchor: new naver.maps.Point(12, 12)
+                    }
+                });
+
+                const infoWindow = new naver.maps.InfoWindow({
+                    content: `<div style="padding:10px; font-weight:bold;">${hospital.name}</div>`
+                });
+
+                naver.maps.Event.addListener(marker, "click", function(e) {
+                    if (infoWindow.getMap()) {
+                        infoWindow.close();
+                    } else {
+                        infoWindow.open(map, marker);
+                    }
+                });
+            });
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // 지구 반지름 (km)
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function resetUI() {
+            findBtn.disabled = false;
+            findBtn.textContent = '📍 내 위치로 병원 찾기';
+        }
+
+        function logout() {
+            if (confirm('정말 로그아웃 하시겠습니까?')) {
+                alert('로그아웃 되었습니다. 안녕히 가세요! 🐾');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

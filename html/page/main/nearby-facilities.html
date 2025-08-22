@@ -1,0 +1,41 @@
+<!--/var/www/backend/templates/nearby-facilities.html-->
+{% extends "base.html" %}
+
+{% block title %}내 주변 냥 스팟 찾기 - ForCat{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nearby-facilities.css') }}">
+{% endblock %}
+
+{% block scripts_head %}
+{{ super() }}  <!-- 🔥 base.html 안의 JS 유지 -->
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=afed159d94368f3c19924f0ef65a3bd4&libraries=services"></script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/nearby-facilities.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>내 주변 냥 스팟 찾기 📍</h1>
+    <p>호텔, 미용실, 병원 등 필요한 모든 곳을 찾아보세요 (with Kakao Map)</p>
+</div>
+<div class="finder-container">
+    <div class="find-btn-wrapper">
+        <button id="findFacilitiesBtn">📍 내 위치로 스팟 찾기</button>
+    </div>
+    <div class="filter-controls">
+        <button class="filter-btn active" data-category="all">전체</button>
+        <button class="filter-btn" data-category="병원">🏥 병원</button>
+        <button class="filter-btn" data-category="미용">✂️ 미용</button>
+        <button class="filter-btn" data-category="호텔">🏨 호텔</button>
+        <button class="filter-btn" data-category="간식">🍪 간식</button>
+    </div>
+    <div class="finder-layout">
+        <div id="map">버튼을 눌러 위치 정보를 허용하면<br>지도가 여기에 표시됩니다.</div>
+        <div id="facilityList"></div>
+    </div>
+</div>
+{% endblock %}

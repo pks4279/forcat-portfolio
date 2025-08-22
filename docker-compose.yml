@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: forcat-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app     # ✅ 실시간 반영 추가
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - appnet
+    image: 10.0.1.72:14443/myproject/forcat-backend:latest
+
+  db:
+    image: postgres:14
+    container_name: forcat-db
+    ports:
+      - "15432:5432"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: team4
+      POSTGRES_PASSWORD: Gkrtod1@
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U team4 -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - appnet
+
+  phpfront:
+    build:
+      context: .
+      dockerfile: html/Dockerfile
+    image: 10.0.1.72:14443/myproject/forcat-phpfront:latest
+    container_name: forcat-html
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/home/ubuntu/my-devops-app
+      - ./backend/.env:/home/ubuntu/my-devops-app/backend/.env
+#      - ./backend/.env:/var/www/backend/.env:re
+    networks:
+      - appnet
+#    env_file:
+#      - ./backend/.env
+
+volumes:
+  dbdata:
+
+networks:
+  appnet:
+    driver: bridge

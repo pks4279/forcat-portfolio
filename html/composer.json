@@ -1,0 +1,12 @@
+{
+    "name": "root/html",
+    "autoload": {
+        "psr-4": {
+            "Root\\Html\\": "src/"
+        }
+    },
+    "require": {
+        "mongodb/mongodb": "^2.1",
+	"aws/aws-sdk-php": "^3.0"
+    }
+}

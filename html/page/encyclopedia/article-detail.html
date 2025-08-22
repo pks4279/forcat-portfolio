@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고양이 백과 - Forcat</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/article-detail.css">
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <nav class="nav">
+            <a href="index.html" class="logo">🐱 Forcat</a>
+            <div class="user-menu">
+                <div class="user-avatar">🐱</div>
+                <span>집사님</span>
+                <button class="logout-btn" onclick="logout()">로그아웃</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main">
+        <div class="article-container">
+            <div class="article-header">
+                <span id="articleCategory" class="article-category-badge"></span>
+                <h1 id="articleTitle"></h1>
+                <p class="article-meta" id="articleMeta"></p>
+            </div>
+
+            <img id="articleImage" src="/placeholder.svg" alt="" class="article-main-image">
+
+            <div class="article-body" id="articleContent">
+                <!-- 아티클 내용이 여기에 동적으로 삽입됩니다. -->
+            </div>
+
+            <div class="related-articles-section">
+                <h2>📚 함께 보면 좋은 글</h2>
+                <div class="related-grid" id="relatedArticles">
+                    <!-- 관련 아티클이 여기에 동적으로 삽입됩니다. -->
+                </div>
+            </div>
+
+            <div class="page-nav">
+                <a href="encyclopedia.html" class="back-to-list-btn">목록으로 돌아가기</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 데이터 (encyclopedia.html과 동일하게 유지) ---
+        const articles = [
+            {
+                title: '코리안 숏헤어',
+                category: '품종',
+                summary: '한국의 대표적인 고양이로, 튼튼하고 적응력이 뛰어납니다.',
+                image: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=870&auto=format&fit=crop',
+                author: 'Forcat 에디터',
+                date: '2024-07-10',
+                content: `
+                    <h2>코리안 숏헤어의 특징</h2>
+                    <p>코리안 숏헤어는 한국에서 가장 흔하게 볼 수 있는 고양이 품종 중 하나입니다. 특별한 품종이라기보다는 자연 발생한 '집고양이'에 가깝습니다. 그래서인지 환경 적응력이 매우 뛰어나고 튼튼한 체력을 자랑합니다.</p>
+                    <p>성격은 개체마다 매우 다양하지만, 일반적으로 영리하고 사람에게 친근한 편입니다. 활동량이 많고 사냥 본능이 강해 장난감을 가지고 놀아주는 것을 좋아합니다.</p>
+                `
+            },
+            {
+                title: '올바른 사료 선택법',
+                category: '관리',
+                summary: '연령과 건강 상태에 맞는 최적의 고양이 사료를 고르는 팁.',
+                image: 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=872&auto=format&fit=crop',
+                author: '수의사 김냥냥',
+                date: '2024-07-12',
+                content: `
+                    <h2>내 고양이에게 맞는 사료, 어떻게 고를까?</h2>
+                    <p>고양이의 건강은 '무엇을 먹는가'에 크게 좌우됩니다. 시중에는 수많은 사료가 있지만, 내 고양이에게 맞는 사료를 고르는 것이 중요합니다. 다음 몇 가지 기준을 참고하세요.</p>
+                    
+                    <h2>1. 연령에 맞는 사료 선택 (Age)</h2>
+                    <p>고양이는 성장 단계에 따라 필요한 영양소가 다릅니다.</p>
+                    <ul>
+                        <li><strong>키튼 (1세 미만):</strong> 성장을 위해 고단백, 고칼로리 사료가 필요합니다.</li>
+                        <li><strong>어덜트 (1-7세):</strong> 균형 잡힌 영양소로 건강을 유지하는 시기입니다.</li>
+                        <li><strong>시니어 (7세 이상):</strong> 활동량 감소에 맞춰 칼로리가 낮고, 관절이나 신장 건강에 도움이 되는 성분이 포함된 사료가 좋습니다.</li>
+                    </ul>
+
+                    <h2>2. 주원료 확인하기</h2>
+                    <p>고양이는 육식동물이므로, 사료의 주원료가 '육류'여야 합니다. 성분표 맨 앞에 '닭고기', '연어', '소고기' 등 명확한 육류 이름이 적힌 것을 고르세요. '육분', '계육분' 보다는 생육 함량이 높은 것이 좋습니다.</p>
+
+                    <h2>3. 그레인프리 vs 그레인프리</h2>
+                    <p>곡물(Grain)은 일부 고양이에게 알레르기를 유발할 수 있습니다. 만약 고양이가 피부를 자주 긁거나 소화 불량 증세를 보인다면 '그레인프리' 사료를 시도해볼 수 있습니다. 하지만 모든 고양이에게 그레인프리가 필수적인 것은 아닙니다.</p>
+                `
+            },
+            // 다른 아티클 데이터도 encyclopedia.html과 동일하게 여기에 포함되어야 합니다.
+            // 편의상 일부만 추가했습니다.
+            {
+                title: '스크래칭 행동의 이해',
+                category: '행동',
+                summary: '고양이가 스크래치를 하는 이유와 올바른 스크래쳐 제공 방법.',
+                image: 'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?q=80&w=735&auto=format&fit=crop',
+                author: '행동학 전문가',
+                date: '2024-07-11',
+                content: `<p>고양이가 스크래치를 하는 것은 자연스러운 본능입니다. 영역 표시, 발톱 관리, 스트레스 해소 등 다양한 이유가 있습니다. 혼내기보다는 다양한 재질의 스크래쳐를 제공해주는 것이 좋습니다.</p>`
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const articleTitle = params.get('title');
+
+            const article = articles.find(a => a.title === articleTitle);
+
+            if (article) {
+                document.title = `${article.title} - Forcat`;
+                document.getElementById('articleCategory').textContent = article.category;
+                document.getElementById('articleTitle').textContent = article.title;
+                document.getElementById('articleMeta').textContent = `작성자: ${article.author} | 작성일: ${article.date}`;
+                document.getElementById('articleImage').src = article.image;
+                document.getElementById('articleImage').alt = article.title;
+                document.getElementById('articleContent').innerHTML = article.content;
+
+                renderRelatedArticles(article.category, article.title);
+            } else {
+                document.querySelector('.main').innerHTML = '<h1>존재하지 않는 아티클입니다. 😿</h1>';
+            }
+        });
+
+        function renderRelatedArticles(category, currentTitle) {
+            const relatedGrid = document.getElementById('relatedArticles');
+            const related = articles.filter(a => a.category === category && a.title !== currentTitle).slice(0, 2);
+
+            if (related.length === 0) {
+                relatedGrid.innerHTML = '<p>관련 아티클이 없습니다.</p>';
+                return;
+            }
+
+            related.forEach(article => {
+                const card = document.createElement('a');
+                card.href = `article-detail.html?title=${encodeURIComponent(article.title)}`;
+                card.className = 'related-card';
+                card.innerHTML = `
+                    <h3>${article.title}</h3>
+                    <p>${article.summary}</p>
+                `;
+                relatedGrid.appendChild(card);
+            });
+        }
+
+        function logout() {
+            if (confirm('정말 로그아웃 하시겠습니까?')) {
+                alert('로그아웃 되었습니다. 안녕히 가세요! 🐾');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+/* ------------------------------------
+    병원 찾기 (hospital-finder.html) 전용 스타일
+   ------------------------------------ */
+
+.page-header p {
+  font-size: 18px;
+  color: #6b7280;
+}
+
+.finder-container {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.find-btn-wrapper {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+#findHospitalsBtn {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+#findHospitalsBtn:hover {
+  background: #d97706;
+}
+
+#findHospitalsBtn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.finder-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+#map {
+  background: #f3f4f6;
+  border-radius: 8px;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6b7280;
+  font-size: 18px;
+}
+
+#hospitalList {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.hospital-item {
+  padding: 15px;
+  border-bottom: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.hospital-item:hover {
+  background-color: #fef7ed;
+}
+
+.hospital-item:last-child {
+  border-bottom: none;
+}
+
+.hospital-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.hospital-distance {
+  font-size: 14px;
+  color: #f59e0b;
+  font-weight: bold;
+}
+
+.hospital-address {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 5px;
+}
+
+@media (max-width: 992px) {
+  .finder-layout {
+    grid-template-columns: 1fr;
+  }
+}

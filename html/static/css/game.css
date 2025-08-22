@@ -1,0 +1,80 @@
+/* ------------------------------------
+    게임 페이지 (game.html) 전용 스타일
+   ------------------------------------ */
+
+.main {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.game-container {
+  text-align: center;
+}
+
+.game-title {
+  font-size: 36px;
+  color: #1f2937;
+  margin-bottom: 20px;
+}
+
+.score-board {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.score-board span {
+  font-weight: bold;
+  color: #f59e0b;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  width: 300px;
+  height: 300px;
+  margin: 20px auto;
+}
+
+.hole {
+  width: 90px;
+  height: 90px;
+  background-color: #d97706;
+  border-radius: 50%;
+  border: 5px solid #b45309;
+}
+
+.hole.up {
+  background-image: url("https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?q=80&w=200&h=200&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+
+.start-btn {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.start-btn:hover {
+  background: #d97706;
+}
+
+.start-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}

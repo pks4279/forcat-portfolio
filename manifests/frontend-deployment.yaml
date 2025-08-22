@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forcat-frontend
+  namespace: my-devops-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: forcat-frontend
+  template:
+    metadata:
+      labels:
+        app: forcat-frontend
+    spec:
+      containers:
+        - name: web
+          image: 10.0.1.72:14443/myproject/forcat-frontend:latest
+          ports:
+            - containerPort: 80
+          env:
+            - name: POSTGRES_HOST
+              value: "211.46.52.154"
+            - name: POSTGRES_PORT
+              value: "15432"
+            - name: POSTGRES_USER
+              value: "team4"
+            - name: POSTGRES_PASSWORD
+              value: "Gkrtod1@"
+            - name: POSTGRES_DB
+              value: "postgres"
+      imagePullSecrets:
+        - name: harbor-secret
+

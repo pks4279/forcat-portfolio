@@ -1,0 +1,124 @@
+name: my-devops-app
+services:
+  backend:
+    build:
+      context: /home/ubuntu/my-devops-app
+      dockerfile: backend/Dockerfile
+    container_name: forcat-backend
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+    environment:
+      GOOGLE_CLIENT_ID: 82236363389-htfftk39ge38n4qjhq7ugbvc4tdrgg9n.apps.googleusercontent.com
+      GOOGLE_CLIENT_SECRET: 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
+      KAKAO_CLIENT_ID: 5edd56437c495bb2c802c35f13da7a86
+      KAKAO_CLIENT_SECRET: ""
+      KAKAO_JS_KEY: 2a7bb2f91c1e3a41433d405758583e45
+      KAKAO_REST_API_KEY: dbc371dcd938d4e599702e396059ceaf
+      MONGO_PASS: P@ssw0rd
+      MONGO_USER: forcatadmin
+      NAVER_CLIENT_ID: iXdI9RP7kHpruB7INYlQ
+      NAVER_CLIENT_SECRET: 25dcg70h7D
+      OPENAI_API_KEY: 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
+      POSTGRES_DB: postgres
+      POSTGRES_HOST: 211.46.52.154
+      POSTGRES_PASSWORD: Gkrtod1@
+      POSTGRES_PORT: "15432"
+      POSTGRES_USER: team4
+      SECRET_KEY: k8spass#
+    image: 10.0.1.72:14443/myproject/forcat-backend:latest
+    networks:
+      appnet: null
+    ports:
+      - mode: ingress
+        target: 5000
+        published: "5000"
+        protocol: tcp
+      - mode: ingress
+        target: 5000
+        published: "5001"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /home/ubuntu/my-devops-app/backend
+        target: /app
+        bind:
+          create_host_path: true
+  db:
+    container_name: forcat-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: Gkrtod1@
+      POSTGRES_USER: team4
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U team4 -d postgres
+      timeout: 3s
+      interval: 5s
+      retries: 10
+    image: postgres:14
+    networks:
+      appnet: null
+    ports:
+      - mode: ingress
+        target: 5432
+        published: "15432"
+        protocol: tcp
+    volumes:
+      - type: volume
+        source: dbdata
+        target: /var/lib/postgresql/data
+        volume: {}
+  phpfront:
+    build:
+      context: /home/ubuntu/my-devops-app
+      dockerfile: html/Dockerfile
+    command:
+      - bash
+      - -lc
+      - a2enmod proxy proxy_http headers rewrite && apache2ctl -DFOREGROUND
+    container_name: forcat-html
+    image: 10.0.1.72:14443/myproject/forcat-phpfront:latest
+    networks:
+      appnet: null
+    ports:
+      - mode: ingress
+        target: 80
+        published: "80"
+        protocol: tcp
+      - mode: ingress
+        target: 80
+        published: "30333"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /home/ubuntu/my-devops-app/html
+        target: /home/ubuntu/my-devops-app
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /home/ubuntu/my-devops-app/backend/.env
+        target: /home/ubuntu/my-devops-app/backend/.env
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /home/ubuntu/my-devops-app/html
+        target: /var/www/html
+        read_only: true
+        bind:
+          create_host_path: true
+      - type: bind
+        source: /home/ubuntu/my-devops-app/html/apache2/dev.conf
+        target: /etc/apache2/sites-available/000-default.conf
+        read_only: true
+        bind:
+          create_host_path: true
+networks:
+  appnet:
+    name: my-devops-app_appnet
+    driver: bridge
+volumes:
+  dbdata:
+    name: my-devops-app_dbdata

@@ -1,0 +1,63 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: forcat-backend
+    ports:
+      - "5001:5000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app     # ✅ 실시간 반영 추가
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - appnet
+    image: 10.0.1.72:14443/myproject/forcat-backend:latest
+
+  db:
+    image: postgres:14
+    container_name: forcat-db
+    ports:
+      - "15432:5432"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: team4
+      POSTGRES_PASSWORD: Gkrtod1@
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U team4 -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - appnet
+
+  phpfront:
+    build:
+      context: .
+      dockerfile: html/Dockerfile
+    image: 10.0.1.72:14443/myproject/forcat-phpfront:latest
+    container_name: forcat-html
+    ports:
+      - "30333:80"
+    volumes:
+      - ./html:/var/www/html:ro
+      - ./backend/.env:/home/ubuntu/my-devops-app/backend/.env
+      - ./html/apache2/dev.conf:/etc/apache2/sites-available/000-default.conf:ro 
+#      - ./backend/.env:/var/www/backend/.env:re
+    command: bash -lc "a2enmod proxy proxy_http headers rewrite && apache2ctl -DFOREGROUND"
+    networks:
+      - appnet
+#    env_file:
+#      - ./backend/.env
+
+volumes:
+  dbdata:
+
+networks:
+  appnet:
+    driver: bridge

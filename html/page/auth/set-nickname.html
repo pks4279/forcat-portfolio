@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>닉네임 설정 - Forcat</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body>
+    <main class="main">
+        <div class="form-container">
+            <h1>닉네임 설정</h1>
+            <p>Forcat에서 사용할 닉네임을 입력해주세요.</p>
+            <form id="nicknameForm">
+                <div class="form-group">
+                    <label for="nickname">닉네임</label>
+                    <input type="text" id="nickname" placeholder="2~10자의 한글, 영문, 숫자" required minlength="2" maxlength="10">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">설정 완료</button>
+                    <a href="index.html" class="btn btn-secondary">나중에 하기</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    <script>
+        document.getElementById('nicknameForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('nickname').value;
+            alert(`'${nickname}'(으)로 닉네임이 설정되었습니다! Forcat에 오신 것을 환영합니다!`);
+            // 실제로는 여기서 서버로 닉네임 정보를 전송하고 로그인 처리합니다.
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
